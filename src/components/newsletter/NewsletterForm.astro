@@ -24,28 +24,36 @@ interface BlockData {
     <div class="editor-panel">
       <div class="editor-header">
         <h2 class="editor-title">QWASI - Boletín Legal</h2>
-        <button type="button" class="btn btn-link" onclick="clearForm()" style="color: #ef4444; font-size: 0.8rem; text-decoration: none;">
+        <button
+          type="button"
+          class="btn btn-link"
+          onclick="clearForm()"
+          style="color: #ef4444; font-size: 0.8rem; text-decoration: none;"
+        >
           Limpiar Todo el boletín
         </button>
       </div>
 
       <form id="newsletter-form">
-
-        <div class="form-group" style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px;">
-            <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #0f172a;">TÍTULO GENERAL</label>
-            <input 
-              type="text" 
-              name="subject" 
-              class="form-control"
-              placeholder="Ej: Boletín Informativo - Febrero 2024" 
-              style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;"
-            />
+        <div
+          class="form-group"
+          style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px;"
+        >
+          <label
+            style="display: block; font-weight: 600; margin-bottom: 8px; color: #0f172a;"
+            >TÍTULO GENERAL</label
+          >
+          <input
+            type="text"
+            name="subject"
+            class="form-control"
+            placeholder="Ej: Boletín Informativo - Febrero 2024"
+            style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;"
+          />
         </div>
 
-
-
         <div id="blocks-container"></div>
-        
+
         <button
           type="button"
           class="btn btn-add-tema-wide"
@@ -57,9 +65,11 @@ interface BlockData {
 
       <div class="tip-banner">
         <span class="tip-icon">💡</span>
-        <p>Tip: Los cambios se guardan automáticamente. Puedes cerrar esta página y tus borradores se mantendrán guardados.</p>
+        <p>
+          Tip: Los cambios se guardan automáticamente. Puedes cerrar esta página
+          y tus borradores se mantendrán guardados.
+        </p>
       </div>
-
     </div>
 
     <!-- Vista Previa -->
@@ -133,10 +143,13 @@ interface BlockData {
             'select[name="blockArea"]',
           ) as HTMLSelectElement;
           const richEditor = node.querySelector(
-            '.rich-editor-content',
+            ".rich-editor-content",
           ) as HTMLElement;
           const linkInput = node.querySelector(
             'input[name="blockLink"]',
+          ) as HTMLInputElement;
+          const typeInput = node.querySelector(
+            'input[name="blockType"]',
           ) as HTMLInputElement;
 
           const titleDisplay = node.querySelector(".tema-badge");
@@ -148,6 +161,7 @@ interface BlockData {
           return {
             subtitle: titleInput?.value?.trim() || "",
             area: areaSelect?.value || "",
+            type: typeInput?.value?.trim() || "",
             description: richEditor?.innerHTML || "",
             link: linkInput?.value?.trim() || "",
           };
@@ -155,7 +169,6 @@ interface BlockData {
         .filter((b) => b.subtitle || b.description || b.link); // Incluir si tiene algo de contenido
 
       content.blocks = blocks;
-
 
       // Generar HTML
       const html = generateEmailHTML(content, template);
@@ -186,13 +199,17 @@ interface BlockData {
 
       try {
         const content = JSON.parse(saved);
-        
+
         // Cargar campos básicos
-        const form = document.getElementById("newsletter-form") as HTMLFormElement;
+        const form = document.getElementById(
+          "newsletter-form",
+        ) as HTMLFormElement;
         if (form) {
           const inputs = ["subject", "mainImageUrl"];
-          inputs.forEach(name => {
-            const input = form.querySelector(`[name="${name}"]`) as HTMLInputElement;
+          inputs.forEach((name) => {
+            const input = form.querySelector(
+              `[name="${name}"]`,
+            ) as HTMLInputElement;
             if (input && content[name]) input.value = content[name];
           });
         }
@@ -205,7 +222,7 @@ interface BlockData {
             addBlock(block);
           });
         }
-        
+
         updatePreview();
       } catch (e) {
         console.error("Error cargando desde localStorage", e);
@@ -215,154 +232,197 @@ interface BlockData {
     function generateEmailHTML(content: any, template: any) {
       const blocksSection =
         content.blocks && content.blocks.length > 0
-          ? `
-      <tr>
-        <td style="padding-top: 20px;">
-          <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family: Arial, Helvetica, sans-serif; border-collapse: collapse;">
-            ${content.blocks
+          ? content.blocks
               .map(
                 (b: any) => `
               <tr>
-                <td style="padding: 15px 0; border-bottom: 1px solid #EEEEEE; font-family: Arial, Helvetica, sans-serif;">
-                  ${b.area ? `<span style="display: inline-block; color: ${b.area.includes('SST') ? '#1B5E20' : '#2E7D32'}; font-size: 12px; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; font-family: Arial, Helvetica, sans-serif;">${b.area}</span>` : ""}
-
-                  <strong style="color: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 16px; display: block; margin-bottom: 8px;">${b.subtitle || ""}</strong>
-                  ${b.description ? `<div style="color: ${template.textColor}; font-family: Arial, Helvetica, sans-serif; line-height: 1.6; margin-bottom: 10px;">${b.description}</div>` : ""}
+                <td style="padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #EEEEEE; font-family: Arial, Helvetica, sans-serif;">
+                  
                   ${
-                    b.link
+                    b.area
                       ? `
-                    <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-                      <tr>
-                        <td style="background-color: ${template.buttonBg}; border-radius: 4px; padding: 8px 16px;">
-                          <a href="${b.link}" target="_blank" rel="noopener noreferrer" style="color: #ffffff; font-family: Arial, Helvetica, sans-serif; text-decoration: none; font-size: 14px; display: block; font-weight: bold;">
-                            Leer más →
-                          </a>
-                        </td>
-                      </tr>
-                    </table>
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: ${
+                        b.area.includes("SST") ? "#1B5E20" : "#2E7D32"
+                      }; font-weight: bold; text-transform: uppercase; line-height: 1.2; padding-bottom: 6px;">
+                        ${b.area}${b.type ? ` | ${b.type}` : ""}
+                      </td>
+                    </tr>
+                  </table>
                   `
                       : ""
                   }
+
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 18px; color: #1a1a1a; font-weight: bold; line-height: 1.3; padding-bottom: 8px;">
+                        ${b.subtitle || ""}
+                      </td>
+                    </tr>
+                  </table>
+
+                  ${
+                    b.description
+                      ? `
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tr>
+                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333; line-height: 1.6; padding-bottom: 12px;">
+                        ${b.description}
+                      </td>
+                    </tr>
+                  </table>
+                  `
+                      : ""
+                  }
+
+                  ${
+                    b.link
+                      ? `
+                  <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate;">
+                    <tr>
+                      <td align="center" width="auto" bgcolor="${template.buttonBg}" style="border-radius: 4px; padding: 10px 20px;">
+                        <a href="${b.link}" target="_blank" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #ffffff; text-decoration: none; font-weight: bold; display: inline-block;">
+                          Leer más →
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                  `
+                      : ""
+                  }
+                  
                 </td>
               </tr>
-            `,
+              `,
               )
-              .join("")}
-          </table>
-        </td>
-      </tr>
-    `
+              .join("")
           : "";
 
       return `
-      <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-      <html xmlns="http://www.w3.org/1999/xhtml">
-      <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <title>${content.subject || "Boletín"}</title>
-        <style type="text/css">
-          body { margin: 0; padding: 0; min-width: 100%; font-family: Arial, Helvetica, sans-serif; }
-          table { border-collapse: collapse; }
-          td { font-family: Arial, Helvetica, sans-serif; }
-        </style>
-      </head>
-      <body style="margin: 0; padding: 0; background-color: #f4f4f4;">
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f4f4f4; border-collapse: collapse;">
-          <tr>
-            <td align="center" style="padding: 20px 0;">
-              <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; width: 100%; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.05); border-collapse: collapse;">
-                <!-- Header -->
-                <tr>
-                  <td style="background-color: #ffffff;">
-                    <img src="https://res.cloudinary.com/dmvms6dgn/image/upload/v1771214543/Bolet%C3%ADn_Header_unqxjv.png" alt="Boletín Informativo QWASI" style="width: 100%; max-width: 600px; height: auto; display: block;" />
-                  </td>
-                </tr>
-                
-                <!-- Main Content -->
-                <tr>
-                  <td style="padding: 30px; line-height: 1.6; color: ${template.textColor}; font-family: Arial, Helvetica, sans-serif;">
-                    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse;">
-                      <!-- Salutation -->
-                      <tr>
-                        <td style="padding-bottom: 20px;">
-                          <div style="font-size: 16px; font-family: Arial, Helvetica, sans-serif; color: ${template.textColor}; font-weight: bold;">Estimados,</div>
-                        </td>
-                      </tr>
+    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    <html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+      <title>${content.subject || "Boletín"}</title>
+      <style type="text/css">
+        .ExternalClass {width:100%;}
+        .ExternalClass, .ExternalClass p, .ExternalClass span, .ExternalClass font, .ExternalClass td, .ExternalClass div {line-height: 100%;}
+        body { margin: 0; padding: 0; min-width: 100%; font-family: Arial, Helvetica, sans-serif; background-color: #f4f4f4; }
+        table { border-collapse: collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+        td { font-family: Arial, Helvetica, sans-serif; mso-line-height-rule: exactly; }
+        img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+        a { text-decoration: none; color: inherit; }
+      </style>
+      <!--[if mso]>
+      <style type="text/css">
+        body, table, td, span, a, h1, h2, h3, h4, h5, h6 { font-family: Arial, Helvetica, sans-serif !important; }
+      </style>
+      <![endif]-->
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f4f4f4;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f4f4;">
+        <tr>
+          <td align="center" style="padding: 20px 0;">
+            <table border="0" cellpadding="0" cellspacing="0" width="600" style="background: white; border-radius: 8px; max-width: 600px; width: 100%; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
+              <!-- Header -->
+              <tr>
+                <td>
+                  <img src="https://res.cloudinary.com/dmvms6dgn/image/upload/v1771214543/Bolet%C3%ADn_Header_unqxjv.png" alt="Boletín Informativo QWASI" width="600" style="display: block; width: 100%; height: auto; border-radius: 8px 8px 0 0;" />
+                </td>
+              </tr>
+              
+              <!-- Main Content -->
+              <tr>
+                <td style="padding: 30px;">
+                  <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <!-- Salutation -->
+                    <tr>
+                      <td style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold; padding-bottom: 20px; color: ${template.textColor};">
+                        Estimados,
+                      </td>
+                    </tr>
 
-                      <!-- Subject/Title (Moved Here) -->
-                      ${
-                        content.subject
-                          ? `
-                      <tr>
-                        <td style="padding-bottom: 20px;">
-                            <h2 style="margin: 0; color: #333333; font-family: Arial, Helvetica, sans-serif; font-size: 22px;">${content.subject}</h2>
-                        </td>
-                      </tr>`
-                          : ""
-                      }
+                    <!-- Subject/Title -->
+                    ${
+                      content.subject
+                        ? `
+                    <tr>
+                      <td style="padding-bottom: 20px;">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                          <tr>
+                            <td style="font-family: Arial, Helvetica, sans-serif; font-size: 22px; color: #333333; font-weight: bold; margin: 0;">
+                              ${content.subject}
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>`
+                        : ""
+                    }
 
-                      <!-- Secondary Logo -->
-                      <tr>
-                        <td align="center" style="padding-bottom: 20px;">
-                          <img src="https://res.cloudinary.com/dmvms6dgn/image/upload/v1771214935/logo_diarioElPeruano_lsmduw.png" alt="Diario El Peruano" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                        </td>
-                      </tr>
+                    <!-- Secondary Logo -->
+                    <tr>
+                      <td align="center" style="padding-bottom: 20px;">
+                        <img src="https://res.cloudinary.com/dmvms6dgn/image/upload/v1771214935/logo_diarioElPeruano_lsmduw.png" alt="Diario El Peruano" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                      </td>
+                    </tr>
 
-                      <!-- Main Image -->
-                      ${
-                        content.mainImageUrl
-                          ? `
-                      <tr>
-                        <td style="padding-bottom: 20px;">
-                          <img src="${content.mainImageUrl}" alt="Imagen Principal" style="width: 100%; max-width: 100%; height: auto; display: block; border-radius: 4px;" />
-                        </td>
-                      </tr>`
-                          : ""
-                      }
-                      
-                      <!-- Blocks -->
-                      ${blocksSection}
-                      
-                      <!-- Signature -->
-                      <tr>
-                        <td style="padding-bottom: 20px;">
-                           <div style="font-size: 16px; font-family: Arial, Helvetica, sans-serif; color: ${template.textColor}; font-weight: bold;">Saludos Cordiales.</div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style="padding-top: 40px; border-top: 1px solid #eee; margin-top: 20px;">
-                          <strong style="color: #2E7D32; font-family: Arial, Helvetica, sans-serif; display: block; margin-top: 5px;">Equipo Legal QWASI</strong>
-                        </td>
-                      </tr>
-                      
-                    </table>
-                  </td>
-                </tr>
-                
-                <!-- Footer -->
-                <tr>
-                  <td style="background: #333333; padding: 30px; text-align: center; color: #bbbbbb; font-size: 13px; font-family: Arial, Helvetica, sans-serif;">
-                    <p style="margin: 0 0 10px 0; color: #bbbbbb;">
-                        <span style="color: #FFF3EF;"><a href="mailto:legal@quwasi.com" style="color: #FFF3EF; text-decoration: none; margin: 0 10px;">legal@quwasi.com</a></span> | 
-                        <span style="color: #FFF3EF;"><a href="tel:+51943440165" style="color: #FFF3EF; text-decoration: none; margin: 0 10px;">+51 943 440 165</a></span>
-                    </p>
-                    <p style="margin: 0; color: #bbbbbb;">
-                        <span style="color: #FFF3EF;"><a href="https://www.quwasi.com" style="color: #FFF3EF; text-decoration: none;">www.quwasi.com</a></span>
-                    </p>
-                    <div style="opacity: 0.6; margin-top: 15px; color: #bbbbbb;">
-                      © ${new Date().getFullYear()} QWASI. Todos los derechos reservados.
-                    </div>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </body>
-      </html>
-    `;
+                    <!-- Main Image -->
+                    ${
+                      content.mainImageUrl
+                        ? `
+                    <tr>
+                      <td style="padding-bottom: 20px;">
+                        <img src="${content.mainImageUrl}" alt="Imagen Principal" style="width: 100%; max-width: 100%; height: auto; display: block; border-radius: 4px;" />
+                      </td>
+                    </tr>`
+                        : ""
+                    }
+                    
+                    <!-- Blocks -->
+                    ${blocksSection}
+                    
+                    <!-- Signature -->
+                    <tr>
+                      <td style="padding-top: 30px; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold; color: ${template.textColor};">
+                         Saludos Cordiales.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding-top: 5px; font-family: Arial, Helvetica, sans-serif; color: #2E7D32; font-weight: bold;">
+                        Equipo Legal QWASI
+                      </td>
+                    </tr>
+                    
+                  </table>
+                </td>
+              </tr>
+              
+              <!-- Footer -->
+              <tr>
+                <td style="background: #333333; padding: 30px; text-align: center; color: #bbbbbb; font-size: 13px; font-family: Arial, Helvetica, sans-serif; border-radius: 0 0 8px 8px;">
+                  <p style="margin: 0 0 10px 0; color: #bbbbbb; font-family: Arial, Helvetica, sans-serif;">
+                      <span style="color: #FFF3EF;"><a href="mailto:legal@quwasi.com" style="color: #FFF3EF; text-decoration: none; margin: 0 10px;">legal@quwasi.com</a></span> | 
+                      <span style="color: #FFF3EF;"><a href="tel:+51943440165" style="color: #FFF3EF; text-decoration: none; margin: 0 10px;">+51 943 440 165</a></span>
+                  </p>
+                  <p style="margin: 0; color: #bbbbbb; font-family: Arial, Helvetica, sans-serif;">
+                      <span style="color: #FFF3EF;"><a href="https://www.quwasi.com" style="color: #FFF3EF; text-decoration: none;">www.quwasi.com</a></span>
+                  </p>
+                  <div style="opacity: 0.6; margin-top: 15px; color: #bbbbbb; font-family: Arial, Helvetica, sans-serif;">
+                    © ${new Date().getFullYear()} QWASI. Todos los derechos reservados.
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
     }
-
 
     function sanitizeRichText(html: string): string {
       if (!html) return "";
@@ -385,6 +445,7 @@ interface BlockData {
 
       const title = savedData?.subtitle || "Nuevo Bloque";
       const area = savedData?.area || "";
+      const type = savedData?.type || "Resolución";
 
       wrapper.insertAdjacentHTML(
         "afterbegin",
@@ -406,19 +467,26 @@ interface BlockData {
         </div>
       </div>
       <div class="block-content">
-        <div class="form-group">
-            <label>Área</label>
-            <div class="area-select-wrapper">
-              <select name="blockArea">
-                <option value="Seguridad y Salud en el Trabajo - SST" ${area.includes('SST') ? 'selected' : ''}>Seguridad y Salud en el Trabajo - SST</option>
-                <option value="Medio Ambiente" ${area === 'Medio Ambiente' ? 'selected' : ''}>Medio Ambiente</option>
-              </select>
-            </div>
+        <div class="form-row-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+              <label>Área</label>
+              <div class="area-select-wrapper">
+                <select name="blockArea">
+                  <option value="Seguridad y Salud en el Trabajo - SST" ${area.includes("SST") ? "selected" : ""}>Seguridad y Salud en el Trabajo - SST</option>
+                  <option value="Medio Ambiente" ${area === "Medio Ambiente" ? "selected" : ""}>Medio Ambiente</option>
+                </select>
+              </div>
+          </div>
+
+          <div class="form-group">
+              <label>Tipo</label>
+              <input type="text" name="blockType" value="${type}" placeholder="Ej: Resolución" autocomplete="off" />
+          </div>
         </div>
 
         <div class="form-group">
             <label>Título del Tema</label>
-            <input type="text" name="blockTitle" placeholder="Ej: Nueva normativa de seguridad..." value="${savedData?.subtitle || ''}" required maxlength="120" autocomplete="off" />
+            <input type="text" name="blockTitle" placeholder="Ej: Nueva normativa de seguridad..." value="${savedData?.subtitle || ""}" required maxlength="120" autocomplete="off" />
         </div>
 
         <div class="form-group">
@@ -428,12 +496,12 @@ interface BlockData {
               <button type="button" class="tool-btn" data-command="italic" title="Cursiva"><i>I</i></button>
               <button type="button" class="tool-btn" data-command="insertUnorderedList" title="Lista">• Lista</button>
             </div>
-            <div class="rich-editor-content" contenteditable="true" data-placeholder="Escribe el contenido detallado aquí...">${savedData?.description || ''}</div>
+            <div class="rich-editor-content" contenteditable="true" data-placeholder="Escribe el contenido detallado aquí...">${savedData?.description || ""}</div>
         </div>
 
         <div class="form-group">
             <label>Enlace "Leer más" (Opcional)</label>
-            <input type="url" name="blockLink" placeholder="https://ejemplo.com/noticia" value="${savedData?.link || ''}" inputmode="url" />
+            <input type="url" name="blockLink" placeholder="https://ejemplo.com/noticia" value="${savedData?.link || ""}" inputmode="url" />
         </div>
       </div>
     `,
@@ -479,13 +547,15 @@ interface BlockData {
         removeBlock(String(id));
       });
 
-       const toolBtns = wrapper.querySelectorAll(".tool-btn");
-      toolBtns.forEach(btn => {
+      const toolBtns = wrapper.querySelectorAll(".tool-btn");
+      toolBtns.forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
           const command = (btn as HTMLElement).dataset.command;
           document.execCommand(command!, false);
-          (wrapper.querySelector(".rich-editor-content") as HTMLElement).focus();
+          (
+            wrapper.querySelector(".rich-editor-content") as HTMLElement
+          ).focus();
           updatePreview();
         });
       });
@@ -557,14 +627,18 @@ interface BlockData {
               'select[name="blockArea"]',
             ) as HTMLSelectElement;
             const richEditor = node.querySelector(
-              '.rich-editor-content',
+              ".rich-editor-content",
             ) as HTMLElement;
             const linkInput = node.querySelector(
               'input[name="blockLink"]',
             ) as HTMLInputElement;
+            const typeInput = node.querySelector(
+              'input[name="blockType"]',
+            ) as HTMLInputElement;
             return {
               subtitle: titleInput?.value?.trim() || "",
               area: areaSelect?.value || "",
+              type: typeInput?.value?.trim() || "",
               description: richEditor?.innerHTML || "",
               link: linkInput?.value?.trim() || "",
             };
@@ -667,7 +741,13 @@ interface BlockData {
 
 <style is:global>
   .newsletter-app {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
     color: #1e293b;
     background-color: #f8fafc;
     min-height: 100vh;
@@ -976,9 +1056,15 @@ interface BlockData {
     border-radius: 50%;
   }
 
-  .control.close { background: #f87171; }
-  .control.minimize { background: #fbbf24; }
-  .control.maximize { background: #34d399; }
+  .control.close {
+    background: #f87171;
+  }
+  .control.minimize {
+    background: #fbbf24;
+  }
+  .control.maximize {
+    background: #34d399;
+  }
 
   .client-preview-label {
     color: #94a3b8;
