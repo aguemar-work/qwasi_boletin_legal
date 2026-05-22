@@ -1,0 +1,28 @@
+{
+  "name": "boletin_informativo",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.14.0"
+  },
+  "description": "Una aplicación web profesional, ligera y elegante diseñada espressamente para agencias que necesitan crear boletines informativos técnicos en segundos, sin complicaciones.",
+  "main": "index.js",
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexguemar/qwasi_boletin_legla.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/alexguemar/qwasi_boletin_legla/issues"
+  },
+  "homepage": "https://github.com/alexguemar/qwasi_boletin_legla#readme"
+}
